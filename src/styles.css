@@ -1,21 +1,70 @@
-/* Equation editor panel (Abitti-style: visual MathQuill field | LaTeX textarea). */
+/* Equation editor panel (Abitti-style: visual MathQuill field | LaTeX textarea).
+   It sits in the editor's scroller, in a gap left under the equation's line (.abitti-math-spacer),
+   so it scrolls with the note and covers no text.
+
+   Look and feel: one quiet surface with a soft, layered shadow; flat toolbar buttons that react
+   on press, not on release; the same focus halo on both fields; motion only where it explains
+   something (the panel unfolding from its equation), and none with reduced motion. */
 .abitti-math-editor {
-	position: fixed;
-	z-index: var(--layer-popover, 30);
+	/* Abitti's light-blue top edge, tuned per theme so it never glares in dark mode. */
+	--abitti-edge: #caedff;
+	--abitti-radius: var(--radius-l, 10px);
+	--abitti-radius-inner: var(--radius-m, 6px);
+	--abitti-halo: color-mix(in srgb, var(--interactive-accent) 22%, transparent);
+	--abitti-press: cubic-bezier(0.2, 0.9, 0.3, 1);
+
+	position: absolute;
+	z-index: 250; /* above CodeMirror's cursor and selection layers */
+	box-sizing: border-box;
+	font-family: var(--font-interface);
+	line-height: var(--line-height-normal);
+	white-space: normal;
+	cursor: default;
 	background: var(--background-primary);
 	border: 1px solid var(--background-modifier-border);
-	border-top: 3px solid #caedff;
-	border-radius: var(--radius-m, 6px);
-	box-shadow: var(--shadow-s);
-	padding: 6px;
+	border-top: 3px solid var(--abitti-edge);
+	border-radius: var(--abitti-radius);
+	/* Two shadows: a tight contact shadow and a wide, soft ambient one. */
+	box-shadow:
+		0 1px 2px rgba(0, 0, 0, 0.05),
+		0 10px 28px -10px rgba(0, 0, 0, 0.18);
+	padding: 8px;
 	font-size: var(--font-ui-small);
+	/* Unfold from the equation above it: enter along the path it came from. */
+	transform-origin: top left;
+	animation: abitti-math-enter 220ms var(--abitti-press) both;
 }
+
+.theme-dark .abitti-math-editor {
+	--abitti-edge: #3b6a85;
+	--abitti-halo: color-mix(in srgb, var(--interactive-accent) 32%, transparent);
+	box-shadow:
+		0 1px 2px rgba(0, 0, 0, 0.4),
+		0 12px 32px -10px rgba(0, 0, 0, 0.6);
+}
+
+@keyframes abitti-math-enter {
+	from {
+		opacity: 0;
+		transform: translateY(-6px) scale(0.985);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+.abitti-math-spacer {
+	pointer-events: none;
+}
+
+/* ---- toolbar ------------------------------------------------------------ */
 
 .abitti-math-toolbar {
 	display: flex;
 	flex-direction: column;
-	gap: 4px;
-	margin-bottom: 6px;
+	gap: 6px;
+	margin-bottom: 8px;
 }
 
 .abitti-math-chars {
@@ -27,7 +76,7 @@
 .abitti-math-char-groups {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 4px 10px;
+	gap: 6px 14px;
 	flex: 1;
 }
 
@@ -38,29 +87,62 @@
 	gap: 2px;
 }
 
+/* Commands sit on a light tray of their own, so they read as one group apart from the characters. */
+.abitti-math-commands {
+	gap: 3px;
+	padding: 3px;
+	background: var(--background-secondary);
+	border-radius: var(--abitti-radius-inner);
+}
+
 .abitti-math-editor .abitti-math-btn {
-	min-width: 26px;
-	height: 26px;
-	padding: 0 4px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 28px;
+	height: 28px;
+	padding: 0 5px;
 	margin: 0;
-	font-size: 14px;
+	font-size: 15px;
 	line-height: 1;
-	background: var(--interactive-normal);
-	border: 1px solid var(--background-modifier-border);
-	border-radius: 3px;
+	color: var(--text-normal);
+	background: transparent;
+	border: none;
+	border-radius: var(--abitti-radius-inner);
 	box-shadow: none;
 	cursor: pointer;
-	color: var(--text-normal);
+	-webkit-tap-highlight-color: transparent;
+	transition:
+		background-color 120ms ease-out,
+		transform 160ms var(--abitti-press);
 }
 
 .abitti-math-editor .abitti-math-btn:hover {
-	background: var(--interactive-hover);
+	background: var(--background-modifier-hover);
+}
+
+/* Feedback on press, at once: a slight sink, released with a soft settle. */
+.abitti-math-editor .abitti-math-btn:active {
+	background: var(--background-modifier-active-hover, var(--background-modifier-hover));
+	transform: scale(0.92);
+	transition-duration: 60ms, 60ms;
+}
+
+.abitti-math-editor .abitti-math-btn:focus-visible {
+	outline: none;
+	box-shadow: 0 0 0 3px var(--abitti-halo);
 }
 
 .abitti-math-editor .abitti-math-cmd {
 	height: 38px;
-	min-width: 38px;
+	min-width: 40px;
+	padding: 0 6px;
 	font-size: 15px;
+}
+
+.abitti-math-editor .abitti-math-commands .abitti-math-cmd:hover {
+	background: var(--background-primary);
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
 }
 
 .abitti-math-editor .abitti-math-cmd mjx-container {
@@ -70,50 +152,85 @@
 
 .abitti-math-editor .abitti-math-toggle {
 	flex: none;
+	font-size: 12px;
+	color: var(--text-muted);
 }
+
+.abitti-math-editor .abitti-math-toggle:hover {
+	color: var(--text-normal);
+}
+
+/* ---- fields ------------------------------------------------------------- */
 
 .abitti-math-fields {
 	display: flex;
-	gap: 6px;
+	gap: 8px;
 	align-items: stretch;
 }
 
 .abitti-math-editor .abitti-math-visual,
 .abitti-math-editor .abitti-math-latex {
 	width: 50%;
-	min-height: 34px;
+	min-height: 36px;
 	box-sizing: border-box;
+	margin: 0;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--abitti-radius-inner);
+	box-shadow: none;
+	color: var(--text-normal);
+	transition:
+		border-color 120ms ease-out,
+		box-shadow 120ms ease-out;
 }
 
 .abitti-math-editor .abitti-math-visual.mq-editable-field {
 	display: block;
-	padding: 4px 6px;
-	border: 1px solid var(--background-modifier-border);
-	border-radius: 3px;
+	padding: 5px 8px;
 	background: var(--background-primary);
-	color: var(--text-normal);
-	font-size: 17px;
+	font-size: 18px;
 	overflow-x: auto;
 }
 
-.abitti-math-editor .abitti-math-visual.mq-focused {
-	border-color: var(--interactive-accent);
-	box-shadow: 0 0 0 1px var(--interactive-accent);
-}
-
+/* The LaTeX source reads as code: a recessed, monospaced well beside the visual field. */
 .abitti-math-editor .abitti-math-latex {
 	resize: none;
 	overflow: hidden;
 	font-family: var(--font-monospace);
-	font-size: 13px;
-	padding: 6px;
-	line-height: 1.4;
+	font-size: 12.5px;
+	line-height: 1.45;
+	padding: 8px;
+	background: var(--background-secondary);
 }
+
+.abitti-math-editor .abitti-math-latex::placeholder {
+	color: var(--text-faint);
+}
+
+.abitti-math-editor .abitti-math-visual:hover,
+.abitti-math-editor .abitti-math-latex:hover {
+	border-color: var(--background-modifier-border-hover, var(--background-modifier-border));
+}
+
+/* One focus style for both fields: accent border plus a soft halo (replaces MathQuill's blue glow). */
+.abitti-math-editor .abitti-math-visual.mq-editable-field.mq-focused,
+.abitti-math-editor .abitti-math-latex:focus,
+.abitti-math-editor .abitti-math-latex:focus-visible {
+	outline: none;
+	border-color: var(--interactive-accent);
+	border-radius: var(--abitti-radius-inner);
+	box-shadow: 0 0 0 3px var(--abitti-halo);
+}
+
+/* ---- error -------------------------------------------------------------- */
 
 .abitti-math-error {
 	display: none;
-	margin-top: 4px;
-	color: var(--text-error);
+	margin-top: 8px;
+	padding: 6px 10px;
+	border-radius: var(--abitti-radius-inner);
+	background: color-mix(in srgb, var(--text-warning, var(--text-error)) 10%, transparent);
+	color: var(--text-muted);
+	line-height: 1.5;
 }
 
 .abitti-math-editor.has-error .abitti-math-error {
@@ -124,9 +241,11 @@
 	color: var(--text-normal);
 }
 
+/* ---- MathQuill inside the panel ------------------------------------------ */
+
 /* MathQuill colours follow the Obsidian theme. */
 .abitti-math-editor .mq-editable-field .mq-cursor {
-	border-left-color: var(--text-normal);
+	border-left-color: var(--interactive-accent);
 }
 
 .abitti-math-editor .mq-math-mode .mq-selection,
@@ -137,6 +256,7 @@
 
 .abitti-math-editor .mq-math-mode .mq-empty {
 	background: var(--background-modifier-hover);
+	border-radius: 2px;
 }
 
 /* Obsidian's table styles must not reach MathQuill's matrices. */
@@ -155,4 +275,42 @@
 
 .abitti-math-editor .mq-math-mode .mq-matrix td.mq-empty {
 	background: var(--background-modifier-hover);
+}
+
+/* ---- accessibility ------------------------------------------------------- */
+
+/* Reduced motion: keep the feedback, drop the movement. */
+@media (prefers-reduced-motion: reduce) {
+	.abitti-math-editor {
+		animation: abitti-math-fade 120ms ease-out both;
+	}
+
+	.abitti-math-editor .abitti-math-btn,
+	.abitti-math-editor .abitti-math-btn:active {
+		transform: none;
+		transition: background-color 80ms linear;
+	}
+
+	@keyframes abitti-math-fade {
+		from {
+			opacity: 0;
+		}
+	}
+}
+
+/* More contrast: solid outlines instead of soft fills and shadows. */
+@media (prefers-contrast: more) {
+	.abitti-math-editor {
+		border-color: var(--text-muted);
+		box-shadow: none;
+	}
+
+	.abitti-math-editor .abitti-math-btn {
+		border: 1px solid var(--background-modifier-border);
+	}
+
+	.abitti-math-editor .abitti-math-visual,
+	.abitti-math-editor .abitti-math-latex {
+		border-color: var(--text-muted);
+	}
 }

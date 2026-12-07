@@ -2,6 +2,7 @@ import { finishRenderMath, renderMath } from 'obsidian';
 import type { EditorView } from '@codemirror/view';
 import { MQ, type MathField } from './mathquill';
 import { wrapMath } from './find-math';
+import { onLayoutChange, setSpacer, spacerTop } from './spacer';
 import { CHAR_GROUPS, LATEX_COMMANDS } from './toolbar-data';
 
 export type CloseWhere = 'after' | 'after-plain' | 'before' | 'stay';
@@ -22,6 +23,17 @@ export interface SessionHost {
 	openOnNextLine(view: EditorView, pos: number): void;
 	showAllChars: boolean;
 	saveShowAllChars(value: boolean): void;
+}
+
+/** Space between the panel and the text above and below it. */
+const GAP = 6;
+
+interface Layout {
+	top: number;
+	left: number;
+	width: number;
+	/** New scroll position for the editor, when the panel or its equation is out of view. */
+	scrollTop: number | null;
 }
 
 let labelCache: Map<string, HTMLElement> | null = null;
@@ -50,6 +62,9 @@ export class EquationSession {
 	private readonly charsEl: HTMLElement;
 	private syncing = false;
 	private closed = false;
+	/** Height of the gap left in the note for the panel (0: none yet). */
+	private spacerHeight = 0;
+	private revealPending = false;
 
 	private undoStack: string[] = [];
 	private redoStack: string[] = [];
@@ -63,8 +78,10 @@ export class EquationSession {
 		this.latex = start.latex;
 		this.display = start.display;
 
-		const doc = this.view.dom.ownerDocument;
-		this.root = doc.body.createDiv({ cls: 'abitti-math-editor' });
+		// The panel lives in the editor's scroller, in a gap left under the equation's line:
+		// it scrolls with the note and pushes the text below it down instead of covering it.
+		const win = this.view.dom.ownerDocument.defaultView ?? window;
+		this.root = this.view.scrollDOM.createDiv({ cls: 'abitti-math-editor' });
 		this.root.setAttr('data-testid', 'equation-editor');
 
 		// Toolbar: special characters, then LaTeX commands.
@@ -110,17 +127,24 @@ export class EquationSession {
 		this.textarea.addEventListener('input', () => this.setLatex(this.textarea.value, 'latex'));
 		this.root.addEventListener('keydown', (e) => this.onKeyDown(e));
 		this.root.addEventListener('focusout', (e) => this.onFocusOut(e));
+		// Clicks in the panel are not clicks in the note: keep them from the editor around it.
+		for (const type of ['mousedown', 'pointerdown', 'click', 'dblclick', 'contextmenu']) {
+			this.root.addEventListener(type, (e) => e.stopPropagation());
+		}
 
-		const reposition = () => this.position();
-		this.view.scrollDOM.addEventListener('scroll', reposition, { passive: true });
-		const win = doc.defaultView ?? window;
-		win.addEventListener('resize', reposition);
+		const resize = new win.ResizeObserver(() => this.syncSpacer());
+		resize.observe(this.root);
+		const stopLayout = onLayoutChange(this.view, () => this.position());
 		this.cleanups.push(() => {
-			this.view.scrollDOM.removeEventListener('scroll', reposition);
-			win.removeEventListener('resize', reposition);
+			resize.disconnect();
+			stopLayout();
 		});
 
-		this.position();
+		// Lay out before focusing, or focus would scroll the note to wherever the panel was put first.
+		this.applyLayout(this.readLayout());
+		this.setSpacer(this.root.offsetHeight + 2 * GAP);
+		this.revealPending = true;
+		this.applyLayout(this.readLayout());
 		this.mq.focus();
 		this.mq.moveToRightEnd();
 	}
@@ -161,7 +185,6 @@ export class EquationSession {
 		this.onButton(toggle, () => {
 			this.host.saveShowAllChars(!this.host.showAllChars);
 			this.renderChars();
-			this.position();
 			this.mq.focus();
 		});
 	}
@@ -216,12 +239,16 @@ export class EquationSession {
 
 	private writeToDocument(): void {
 		const text = this.latex.trim() ? wrapMath(this.latex, this.display) : '';
+		const changes = this.view.state.changes({ from: this.from, to: this.to, insert: text });
+		const to = this.from + text.length;
+		const lineEnd = changes.apply(this.view.state.doc).lineAt(to).to;
 		this.view.dispatch({
-			changes: { from: this.from, to: this.to, insert: text },
+			changes,
+			effects: setSpacer.of({ pos: lineEnd, height: this.spacerHeight }),
 			userEvent: 'input.type',
 		});
-		this.to = this.from + text.length;
-		this.position();
+		this.to = to;
+		this.position(true);
 	}
 
 	private undo(): void {
@@ -306,33 +333,94 @@ export class EquationSession {
 		t.style.height = `${t.scrollHeight}px`;
 	}
 
-	private position(): void {
-		if (this.closed) return;
-		const coords = this.view.coordsAtPos(Math.min(this.from, this.view.state.doc.length))
-			?? this.view.coordsAtPos(Math.min(this.to, this.view.state.doc.length));
-		const editorRect = this.view.scrollDOM.getBoundingClientRect();
-		const win = this.root.ownerDocument.defaultView ?? window;
-		const width = Math.min(760, Math.max(360, editorRect.width - 24));
-		this.root.style.width = `${width}px`;
-		const height = this.root.offsetHeight;
+	/** End of the line the equation ends on: the gap for the panel goes there. */
+	private lineEnd(): number {
+		const doc = this.view.state.doc;
+		return doc.lineAt(Math.min(this.to, doc.length)).to;
+	}
 
-		// Below the whole line, so a tall equation (fraction, cases) is not covered.
-		let lineBottom = coords?.bottom ?? editorRect.top + 34;
+	private setSpacer(height: number | null): void {
+		this.spacerHeight = height ?? 0;
 		try {
-			const block = this.view.lineBlockAt(Math.min(this.to, this.view.state.doc.length));
-			lineBottom = Math.max(lineBottom, this.view.documentTop + block.bottom);
+			this.view.dispatch({ effects: setSpacer.of(height === null ? null : { pos: this.lineEnd(), height }) });
 		} catch {
-			// keep the caret-based position
+			// The editor is gone; so is the gap.
 		}
-		let top = lineBottom + 6;
-		if (coords && top + height > win.innerHeight - 8 && coords.top - height - 6 > 8) {
-			top = coords.top - height - 6;
+	}
+
+	/** The panel changed size (toolbar expanded, error shown, LaTeX box grew): resize the gap to match. */
+	private syncSpacer(): void {
+		if (this.closed) return;
+		const height = this.root.offsetHeight + 2 * GAP;
+		if (Math.abs(height - this.spacerHeight) < 1) return;
+		this.setSpacer(height);
+		this.position(true);
+	}
+
+	/**
+	 * Move the panel into its gap after the editor has measured itself.
+	 * With `reveal`, also scroll so that the panel and its equation are in view.
+	 */
+	private position(reveal = false): void {
+		if (this.closed) return;
+		this.revealPending ||= reveal;
+		this.view.requestMeasure({
+			key: this,
+			read: () => (this.closed ? null : this.readLayout()),
+			write: (layout) => {
+				if (layout && !this.closed) this.applyLayout(layout);
+			},
+		});
+	}
+
+	private readLayout(): Layout {
+		const view = this.view;
+		const scroller = view.scrollDOM;
+		const win = this.root.ownerDocument.defaultView ?? window;
+		// Asking for coordinates first also makes CodeMirror finish any measuring it still owes
+		// (it does so on the spot), so the heights used below are current.
+		const from = Math.min(this.from, view.state.doc.length);
+		const caret = view.coordsAtPos(from);
+		// The panel is positioned in the scroller's content, whose origin moves as the note scrolls.
+		const box = scroller.getBoundingClientRect();
+		const originTop = box.top + scroller.clientTop - scroller.scrollTop;
+		const originLeft = box.left + scroller.clientLeft - scroller.scrollLeft;
+
+		// As wide as the text column, but not too narrow for the toolbar.
+		const content = view.contentDOM.getBoundingClientRect();
+		const style = win.getComputedStyle(view.contentDOM);
+		const padLeft = parseFloat(style.paddingLeft) || 0;
+		const padRight = parseFloat(style.paddingRight) || 0;
+		const room = Math.max(0, scroller.clientWidth - 8);
+		const width = Math.min(room, Math.max(Math.min(360, room), content.width - padLeft - padRight));
+		let left = content.left + padLeft - originLeft;
+		left = Math.min(left, scroller.scrollLeft + scroller.clientWidth - width - 4);
+		left = Math.max(left, scroller.scrollLeft + 4);
+
+		const docTop = view.documentTop - originTop;
+		const top = docTop + spacerTop(view, this.lineEnd()) + GAP;
+
+		let scrollTop: number | null = null;
+		if (this.revealPending) {
+			this.revealPending = false;
+			const eqTop = (caret?.top ?? view.documentTop + view.lineBlockAt(from).top) - originTop;
+			const bottom = top + this.root.offsetHeight;
+			const margin = 8;
+			const height = scroller.clientHeight;
+			let s = scroller.scrollTop;
+			if (eqTop - margin < s) s = eqTop - margin; // the equation's line,
+			if (bottom + GAP + margin > s + height) s = bottom + GAP + margin - height; // the whole panel below it,
+			if (top - margin < s) s = top - margin; // and above all the panel's top
+			if (Math.abs(s - scroller.scrollTop) >= 1) scrollTop = Math.max(0, s);
 		}
-		let left = coords ? coords.left - 16 : editorRect.left + 12;
-		left = Math.max(editorRect.left + 4, Math.min(left, editorRect.right - width - 4));
-		left = Math.max(4, Math.min(left, win.innerWidth - width - 4));
-		this.root.style.top = `${Math.max(4, top)}px`;
-		this.root.style.left = `${left}px`;
+		return { top, left, width, scrollTop };
+	}
+
+	private applyLayout(layout: Layout): void {
+		this.root.style.top = `${layout.top}px`;
+		this.root.style.left = `${layout.left}px`;
+		this.root.style.width = `${layout.width}px`;
+		if (layout.scrollTop !== null) this.view.scrollDOM.scrollTop = layout.scrollTop;
 	}
 
 	// ---- closing ---------------------------------------------------------
@@ -342,6 +430,7 @@ export class EquationSession {
 		this.closed = true;
 		for (const fn of this.cleanups) fn();
 		this.root.remove();
+		this.setSpacer(null);
 		if (where === 'before' || where === 'after-plain') {
 			const anchor = where === 'before' ? this.from : this.to;
 			this.view.dispatch({ selection: { anchor }, scrollIntoView: true });

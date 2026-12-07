@@ -2,6 +2,7 @@ import { Editor, Plugin, PluginSettingTab, Setting, type App } from 'obsidian';
 import { EditorView } from '@codemirror/view';
 import { findMathAt, findMathNear } from './find-math';
 import { EquationSession, type SessionHost } from './session';
+import { spacerExtension } from './spacer';
 
 interface Settings {
 	clickToEdit: boolean;
@@ -27,6 +28,9 @@ export default class AbittiMathPlugin extends Plugin implements SessionHost {
 			icon: 'sigma',
 			editorCallback: (editor) => this.toggle(editor, false),
 		});
+		// The gap under the equation that the editor panel sits in.
+		this.registerEditorExtension(spacerExtension);
+
 		this.addCommand({
 			id: 'insert-display-equation',
 			name: '插入独立公式块 $$…$$',
