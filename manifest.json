@@ -1,0 +1,9 @@
+{
+	"id": "abitti-math",
+	"name": "Abitti Math Editor",
+	"version": "1.0.0",
+	"minAppVersion": "1.4.0",
+	"description": "Abitti-style equation editor: Ctrl+E opens a visual MathQuill field next to a LaTeX field, with the Abitti symbol and command toolbar.",
+	"author": "Dabing770",
+	"isDesktopOnly": false
+}

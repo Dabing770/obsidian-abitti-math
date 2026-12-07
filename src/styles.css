@@ -1,0 +1,158 @@
+/* Equation editor panel (Abitti-style: visual MathQuill field | LaTeX textarea). */
+.abitti-math-editor {
+	position: fixed;
+	z-index: var(--layer-popover, 30);
+	background: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	border-top: 3px solid #caedff;
+	border-radius: var(--radius-m, 6px);
+	box-shadow: var(--shadow-s);
+	padding: 6px;
+	font-size: var(--font-ui-small);
+}
+
+.abitti-math-toolbar {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	margin-bottom: 6px;
+}
+
+.abitti-math-chars {
+	display: flex;
+	align-items: flex-start;
+	gap: 4px;
+}
+
+.abitti-math-char-groups {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 10px;
+	flex: 1;
+}
+
+.abitti-math-char-group,
+.abitti-math-commands {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 2px;
+}
+
+.abitti-math-editor .abitti-math-btn {
+	min-width: 26px;
+	height: 26px;
+	padding: 0 4px;
+	margin: 0;
+	font-size: 14px;
+	line-height: 1;
+	background: var(--interactive-normal);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 3px;
+	box-shadow: none;
+	cursor: pointer;
+	color: var(--text-normal);
+}
+
+.abitti-math-editor .abitti-math-btn:hover {
+	background: var(--interactive-hover);
+}
+
+.abitti-math-editor .abitti-math-cmd {
+	height: 38px;
+	min-width: 38px;
+	font-size: 15px;
+}
+
+.abitti-math-editor .abitti-math-cmd mjx-container {
+	margin: 0 !important;
+	pointer-events: none;
+}
+
+.abitti-math-editor .abitti-math-toggle {
+	flex: none;
+}
+
+.abitti-math-fields {
+	display: flex;
+	gap: 6px;
+	align-items: stretch;
+}
+
+.abitti-math-editor .abitti-math-visual,
+.abitti-math-editor .abitti-math-latex {
+	width: 50%;
+	min-height: 34px;
+	box-sizing: border-box;
+}
+
+.abitti-math-editor .abitti-math-visual.mq-editable-field {
+	display: block;
+	padding: 4px 6px;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 3px;
+	background: var(--background-primary);
+	color: var(--text-normal);
+	font-size: 17px;
+	overflow-x: auto;
+}
+
+.abitti-math-editor .abitti-math-visual.mq-focused {
+	border-color: var(--interactive-accent);
+	box-shadow: 0 0 0 1px var(--interactive-accent);
+}
+
+.abitti-math-editor .abitti-math-latex {
+	resize: none;
+	overflow: hidden;
+	font-family: var(--font-monospace);
+	font-size: 13px;
+	padding: 6px;
+	line-height: 1.4;
+}
+
+.abitti-math-error {
+	display: none;
+	margin-top: 4px;
+	color: var(--text-error);
+}
+
+.abitti-math-editor.has-error .abitti-math-error {
+	display: block;
+}
+
+.abitti-math-error mjx-container {
+	color: var(--text-normal);
+}
+
+/* MathQuill colours follow the Obsidian theme. */
+.abitti-math-editor .mq-editable-field .mq-cursor {
+	border-left-color: var(--text-normal);
+}
+
+.abitti-math-editor .mq-math-mode .mq-selection,
+.abitti-math-editor .mq-editable-field .mq-selection {
+	background: var(--text-selection);
+	color: inherit;
+}
+
+.abitti-math-editor .mq-math-mode .mq-empty {
+	background: var(--background-modifier-hover);
+}
+
+/* Obsidian's table styles must not reach MathQuill's matrices. */
+.abitti-math-editor .mq-math-mode .mq-matrix table {
+	margin: 0;
+	border: none;
+	width: auto;
+}
+
+.abitti-math-editor .mq-math-mode .mq-matrix td {
+	border: none;
+	padding: 0.1em 0.4em;
+	min-width: 1em;
+	background: none;
+}
+
+.abitti-math-editor .mq-math-mode .mq-matrix td.mq-empty {
+	background: var(--background-modifier-hover);
+}

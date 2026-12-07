@@ -1,0 +1,51 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../node_modules/@digabi/mathquill/build/mathquill.css">
+<script src="../node_modules/jquery/dist/jquery.js"></script>
+<script src="../node_modules/@digabi/mathquill/build/mathquill.js"></script>
+</head><body><span id="f"></span><pre id="out"></pre>
+<script>
+const MQ = MathQuill.getInterface(2);
+const f = MQ.MathField(document.getElementById('f'));
+function t(name, fn){ f.latex(''); try{ fn(f); }catch(e){ return name+' ERR '+e; } f.typedText('a'); return name+' => '+f.latex(); }
+const res = [
+ t('cmd sqrt', m=>m.cmd('\sqrt')),
+ t('cmd ^', m=>m.cmd('^')),
+ t('cmd _', m=>m.cmd('_')),
+ t('cmd frac', m=>m.cmd('\frac')),
+ t('cmd nthroot', m=>m.cmd('\nthroot')),
+ t('cmd int', m=>m.cmd('\int')),
+ t('cmd sum', m=>m.cmd('\sum')),
+ t('write int_{}^{}', m=>m.write('\int_{}^{}')),
+ t('cmd lim', m=>m.cmd('\lim')),
+ t('write lim_{}', m=>m.write('\lim_{}')),
+ t('cmd overrightarrow', m=>m.cmd('\overrightarrow')),
+ t('cmd overline', m=>m.cmd('\overline')),
+ t('cmd binom', m=>m.cmd('\binom')),
+ t('typed |', m=>m.typedText('|')),
+ t('typed (', m=>m.typedText('(')),
+ t('typed [', m=>m.typedText('[')),
+ t('cmd cases', m=>m.cmd('\cases')),
+ t('write cases', m=>m.write('\begin{cases}{}\\{}\end{cases}')),
+ t('cmd matrix', m=>m.cmd('\matrix')),
+ t('write matrix', m=>m.write('\begin{matrix}{}&{}\\{}&{}\end{matrix}')),
+ t('cmd sin', m=>m.cmd('\sin')),
+ t('write sin', m=>m.write('\sin')),
+ t('write cdot', m=>m.write('\cdot')),
+ t('write mathbb R', m=>m.write('\mathbb{R}')),
+ t('write xrightleftharpoons', m=>m.write('\xrightleftharpoons{}')),
+ t('write sphericalangle', m=>m.write('\sphericalangle')),
+ t('write notsubset', m=>m.write('\notsubset')),
+ t('write empty', m=>m.write('\empty')),
+ t('write and', m=>m.write('\and')),
+ t('write ‰', m=>m.write('‰')),
+ t('cmd mathrm', m=>m.cmd('\mathrm')),
+ t('cmd underrightarrow', m=>m.cmd('\underrightarrow')),
+ t('cmd overleftarrow', m=>m.cmd('\overleftarrow')),
+ t('write array', m=>m.write('\begin{array}{l|l}{}&{}\\\hline{}&{}\end{array}')),
+ t('latex roundtrip cases', m=>{m.latex('\begin{cases}x\\y\end{cases}'); }),
+ t('latex roundtrip bad', m=>{m.latex('\foo{'); }),
+ t('typed backslash sqrt space', m=>{m.typedText('\sqrt '); }),
+ t('typed 2 space 3', m=>{m.typedText('2 3'); }),
+];
+document.getElementById('out').textContent = res.join('\n');
+</script></body></html>
