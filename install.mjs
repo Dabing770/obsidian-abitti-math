@@ -1,14 +1,16 @@
-// Copies dist/ into every Obsidian vault the app knows about, turns the plugin on,
+// Copies abitti-math/ into every Obsidian vault the app knows about, turns the plugin on,
 // and binds Ctrl+E (Mod+E) to it as in Abitti.
 //   node install.mjs                 all vaults in %APPDATA%/obsidian/obsidian.json
 //   node install.mjs --only <path>   one vault
 //   node install.mjs --no-hotkey     leave hotkeys.json alone
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const ID = 'abitti-math';
 const COMMAND = `${ID}:insert-equation`;
 const FILES = ['main.js', 'manifest.json', 'styles.css'];
+const SRC = path.join(path.dirname(fileURLToPath(import.meta.url)), ID);
 
 const args = process.argv.slice(2);
 const only = args.includes('--only') ? path.resolve(args[args.indexOf('--only') + 1]) : null;
@@ -43,7 +45,7 @@ for (const vault of vaultPaths()) {
 	}
 	const dir = path.join(conf, 'plugins', ID);
 	fs.mkdirSync(dir, { recursive: true });
-	for (const f of FILES) fs.copyFileSync(path.join('dist', f), path.join(dir, f));
+	for (const f of FILES) fs.copyFileSync(path.join(SRC, f), path.join(dir, f));
 
 	const listFile = path.join(conf, 'community-plugins.json');
 	const list = readJson(listFile, []);

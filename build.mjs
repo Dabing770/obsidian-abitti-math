@@ -3,7 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const watch = process.argv.includes('--watch');
-const outDir = 'dist';
+// The built plugin is committed, so people can copy this folder without building.
+const outDir = 'abitti-math';
 fs.mkdirSync(outDir, { recursive: true });
 
 // styles.css = MathQuill's CSS (with the Symbola font inlined) + our own.

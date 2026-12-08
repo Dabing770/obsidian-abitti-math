@@ -1,2 +1,6 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Built plugin, committed for people who do not build it themselves.
+# -text: keep its bytes exactly as built (no line-ending changes on checkout).
+abitti-math/** -text linguist-generated

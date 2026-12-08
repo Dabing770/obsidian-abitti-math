@@ -10,39 +10,21 @@ Tämä lisäosa tuo Obsidianiin Abittin kaltaisen kaavaeditorin.
 Paina **Ctrl+E**: vasemmalla kirjoitat kaavan, oikealla näet sen LaTeXina. Molemmat muuttuvat yhdessä.
 Yläpalkissa on samat merkit ja komennot kuin Abitissa.
 
-### Tarvitset
-
-- [Obsidian](https://obsidian.md) (versio 1.4 tai uudempi)
-- [Node.js](https://nodejs.org) (valitse LTS-versio)
+Tarvitset vain [Obsidianin](https://obsidian.md) (versio 1.4 tai uudempi).
 
 ### Asennus
 
-1. Avaa holvisi (vault) Obsidianissa ainakin kerran. Sulje sitten Obsidian.
-2. Paina tällä sivulla vihreää **Code**-nappia → **Download ZIP**. Pura ZIP-tiedosto.
-3. Avaa purettu kansio. Klikkaa kansiossa hiiren oikealla → **Avaa päätteessä**.
-   (Mac: avaa Pääte, kirjoita `cd ` ja vedä kansio ikkunaan.)
-4. Kirjoita nämä kolme komentoa, yksi kerrallaan, ja paina Enter jokaisen jälkeen:
+1. Paina tällä sivulla vihreää **Code**-nappia → **Download ZIP**. Pura ZIP-tiedosto.
+2. Puretussa kansiossa on kansio **`abitti-math`**. Kopioi se holvisi (vault) kansioon `.obsidian/plugins/`.
+   Lopuksi tämän tiedoston pitää olla tässä: `holvisi/.obsidian/plugins/abitti-math/main.js`
+   - Jos `plugins`-kansiota ei ole, tee se.
+   - Mac: näytä piilokansiot Finderissa painamalla **Cmd+Shift+.**
+3. Avaa Obsidian → **Asetukset → Community plugins**. Laita yhteisön lisäosat päälle.
+   Laita sitten **Abitti Math Editor** päälle. (Jos et näe sitä, paina päivitä-kuvaketta.)
+4. Pikanäppäin: **Asetukset → Hotkeys** → kirjoita `Abitti` → anna komennolle *Lisää kaava* näppäin **Ctrl+E**.
+   Obsidian käyttää Ctrl+E:tä myös lukunäkymään. Poista se sieltä, jos Obsidian sanoo näppäimen olevan jo käytössä.
 
-   ```
-   npm install
-   npm run build
-   node install.mjs
-   ```
-
-5. Avaa Obsidian. Jos lisäosat ovat pois päältä: **Asetukset → Community plugins → Turn on community plugins**.
-
-Valmis! Lisäosa on nyt asennettu kaikkiin holveihisi ja päällä.
-
-**Mac / Linux:** viimeinen komento tarvitsee holvin polun:
-
-```
-node install.mjs --only "/polku/holviisi"
-```
-
-Macissa paina Ctrl:n sijaan Cmd.
-
-**Huom:** Obsidianissa Ctrl+E vaihtaa normaalisti lukunäkymään. Asennus antaa Ctrl+E:n kaavaeditorille.
-Jos haluat pitää vanhan Ctrl+E:n, käytä `node install.mjs --no-hotkey` ja valitse oma näppäin kohdasta **Asetukset → Hotkeys**.
+Valmis! Sama `abitti-math`-kansio toimii millä tahansa koneella: kopioi se vaikka muistitikulla.
 
 ### Käyttö
 
@@ -58,15 +40,13 @@ Jos haluat pitää vanhan Ctrl+E:n, käytä `node install.mjs --no-hotkey` ja va
 
 - Kaava omalle rivilleen (`$$…$$`): paina **Ctrl+P**, kirjoita `Abitti` ja valitse `$$`-komento.
 - Kaavat tallentuvat muistiinpanoon tavallisena LaTeXina: `$…$`.
+- Macissa paina Ctrl:n sijaan Cmd.
 - Komentojen nimet ja asetussivu ovat toistaiseksi kiinaksi.
 
-### Päivitys
+### Päivitys ja poisto
 
-Lataa uusi ZIP ja tee vaiheet 3–4 uudelleen.
-
-### Poisto
-
-**Asetukset → Community plugins → Abitti Math Editor →** roskakori-kuvake.
+- **Päivitys:** lataa uusi ZIP, kopioi `abitti-math`-kansio vanhan päälle ja käynnistä Obsidian uudelleen.
+- **Poisto:** **Asetukset → Community plugins → Abitti Math Editor →** roskakori-kuvake.
 
 ---
 
@@ -76,39 +56,21 @@ This plugin adds an Abitti-style equation editor to Obsidian.
 Press **Ctrl+E**: you write the equation on the left and see its LaTeX on the right. Both stay in sync.
 The toolbar has the same symbols and commands as Abitti.
 
-### You need
-
-- [Obsidian](https://obsidian.md) (version 1.4 or newer)
-- [Node.js](https://nodejs.org) (pick the LTS version)
+All you need is [Obsidian](https://obsidian.md) (version 1.4 or newer).
 
 ### Install
 
-1. Open your vault in Obsidian at least once. Then close Obsidian.
-2. On this page, click the green **Code** button → **Download ZIP**. Unzip it.
-3. Open the unzipped folder. Right-click inside it → **Open in Terminal**.
-   (Mac: open Terminal, type `cd ` and drag the folder into the window.)
-4. Type these three commands, one at a time, and press Enter after each:
+1. On this page, click the green **Code** button → **Download ZIP**. Unzip it.
+2. Inside, find the folder **`abitti-math`**. Copy it into your vault's `.obsidian/plugins/` folder.
+   When you are done, this file should exist: `your-vault/.obsidian/plugins/abitti-math/main.js`
+   - If there is no `plugins` folder, create it.
+   - Mac: press **Cmd+Shift+.** in Finder to see hidden folders.
+3. Open Obsidian → **Settings → Community plugins**. Turn on community plugins.
+   Then turn on **Abitti Math Editor**. (If you don't see it, click the refresh icon.)
+4. Hotkey: **Settings → Hotkeys** → type `Abitti` → give the *Lisää kaava* command the key **Ctrl+E**.
+   Obsidian also uses Ctrl+E for reading view. If Obsidian says the key is taken, remove it there.
 
-   ```
-   npm install
-   npm run build
-   node install.mjs
-   ```
-
-5. Open Obsidian. If plugins are off: **Settings → Community plugins → Turn on community plugins**.
-
-Done! The plugin is now installed and turned on in all your vaults.
-
-**Mac / Linux:** the last command needs the path to your vault:
-
-```
-node install.mjs --only "/path/to/your/vault"
-```
-
-On a Mac, use Cmd instead of Ctrl.
-
-**Note:** In Obsidian, Ctrl+E normally switches to reading view. The installer gives Ctrl+E to the equation editor instead.
-To keep the old Ctrl+E, run `node install.mjs --no-hotkey` and pick your own key in **Settings → Hotkeys**.
+Done! The same `abitti-math` folder works on any computer: just copy it, for example with a USB stick.
 
 ### How to use
 
@@ -124,15 +86,13 @@ To keep the old Ctrl+E, run `node install.mjs --no-hotkey` and pick your own key
 
 - Equation on its own line (`$$…$$`): press **Ctrl+P**, type `Abitti` and pick the `$$` command.
 - Equations are saved in your note as normal LaTeX: `$…$`.
+- On a Mac, use Cmd instead of Ctrl.
 - Command names and the settings page are in Chinese for now.
 
-### Update
+### Update and remove
 
-Download the new ZIP and do steps 3–4 again.
-
-### Remove
-
-**Settings → Community plugins → Abitti Math Editor →** trash icon.
+- **Update:** download the new ZIP, copy the `abitti-math` folder over the old one, and restart Obsidian.
+- **Remove:** **Settings → Community plugins → Abitti Math Editor →** trash icon.
 
 ---
 
@@ -142,39 +102,21 @@ Download the new ZIP and do steps 3–4 again.
 按 **Ctrl+E**：左边直接写公式，右边显示 LaTeX，两边同步。
 工具栏里的符号和命令跟 Abitti 一样。
 
-### 需要准备
-
-- [Obsidian](https://obsidian.md)（1.4 或更新版本）
-- [Node.js](https://nodejs.org)（下载 LTS 版本）
+只需要 [Obsidian](https://obsidian.md)（1.4 或更新版本）。
 
 ### 安装
 
-1. 先用 Obsidian 打开你的仓库（vault）至少一次，然后关掉 Obsidian。
-2. 在本页点绿色的 **Code** 按钮 → **Download ZIP**，然后解压。
-3. 打开解压后的文件夹，在里面右键 → **在终端中打开**。
-   （Mac：打开“终端”，输入 `cd `，再把文件夹拖进窗口。）
-4. 输入下面三条命令，一次一条，每条后按回车：
+1. 在本页点绿色的 **Code** 按钮 → **Download ZIP**，然后解压。
+2. 解压后的文件夹里有一个 **`abitti-math`** 文件夹。把它复制到你仓库（vault）的 `.obsidian/plugins/` 里。
+   复制好以后，这个文件应该在这里：`你的仓库/.obsidian/plugins/abitti-math/main.js`
+   - 没有 `plugins` 文件夹就新建一个。
+   - Mac：在“访达”里按 **Cmd+Shift+.** 显示隐藏文件夹。
+3. 打开 Obsidian → **设置 → 第三方插件**，先打开社区插件，再打开 **Abitti Math Editor**。
+   （看不到的话，点一下刷新图标。）
+4. 设置快捷键：**设置 → 快捷键** → 输入 `Abitti` → 给“插入或编辑公式”设成 **Ctrl+E**。
+   Obsidian 本来用 Ctrl+E 切换阅读视图，如果提示按键冲突，就把那边的 Ctrl+E 删掉。
 
-   ```
-   npm install
-   npm run build
-   node install.mjs
-   ```
-
-5. 打开 Obsidian。如果第三方插件是关着的：**设置 → 第三方插件 → 打开社区插件**（Turn on community plugins）。
-
-完成！插件已经装进你所有的仓库，并且已经启用。
-
-**Mac / Linux：** 最后一条命令要写上仓库的路径：
-
-```
-node install.mjs --only "/你的/仓库/路径"
-```
-
-Mac 上把 Ctrl 换成 Cmd。
-
-**注意：** Obsidian 里 Ctrl+E 原本是切换阅读视图。安装后 Ctrl+E 会改成打开公式编辑器。
-想保留原来的 Ctrl+E，就用 `node install.mjs --no-hotkey`，再到 **设置 → 快捷键** 里自己选一个键。
+完成！这个 `abitti-math` 文件夹在任何电脑上都能用，用 U 盘拷过去就行。
 
 ### 用法
 
@@ -190,16 +132,19 @@ Mac 上把 Ctrl 换成 Cmd。
 
 - 单独一行的公式（`$$…$$`）：按 **Ctrl+P**，输入 `Abitti`，选 `$$` 那条命令。
 - 公式会以普通 LaTeX 保存在笔记里：`$…$`。
+- Mac 上把 Ctrl 换成 Cmd。
 
-### 更新
+### 更新和删除
 
-下载新的 ZIP，再做一遍第 3–4 步。
-
-### 删除
-
-**设置 → 第三方插件 → Abitti Math Editor →** 垃圾桶图标。
+- **更新：** 下载新的 ZIP，用新的 `abitti-math` 文件夹覆盖旧的，再重启 Obsidian。
+- **删除：** **设置 → 第三方插件 → Abitti Math Editor →** 垃圾桶图标。
 
 ---
+
+### Developers
+
+Needs [Node.js](https://nodejs.org). `npm install`, then `npm run build` writes the plugin to `abitti-math/` (commit it, so others get the new version).
+`node install.mjs` copies it into every vault Obsidian knows about (Windows; elsewhere add `--only <vault>`) and binds Ctrl+E. Close Obsidian first.
 
 MIT · Uses [MathQuill](https://github.com/digabi/mathquill) (MPL-2.0) and symbol lists from [digabi/rich-text-editor](https://github.com/digabi/rich-text-editor) (MIT).
 Not an official Abitti / YTL product. · Ei YTL:n virallinen tuote. · 不是 Abitti / YTL 官方产品。
